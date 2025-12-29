@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Setup - Stick Fighters</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0f0f13;
+        }
+
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+        }
+
+        .input-field {
+            background-color: rgba(139, 92, 246, 0.1);
+            border: 2px solid rgba(139, 92, 246, 0.5);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #06b6d4;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+        }
+
+        .cria-btn {
+            transform: skew(-20deg);
+            transition: all 0.3s ease;
+        }
+        
+        .cria-btn-content {
+            transform: skew(20deg); 
+            display: inline-block;
+        }
+
+        .cria-btn:hover {
+            transform: skew(-20deg) translateX(20px) scale(1.05);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center relative">
+
+    <div class="absolute inset-0 w-full h-full bg-grid z-0 opacity-40 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-0 pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-md mx-auto px-10">
+        
+        <div class="mb-8 text-center">
+            <h1 class="text-4xl text-white uppercase font-black mb-2">🌐 ONLINE</h1>
+            <p class="text-cyan-400 text-sm">Conectar com um amigo</p>
+        </div>
+
+        <div id="createGame" class="space-y-6">
+            <h2 class="text-xl text-white font-bold">Criar Sala</h2>
+            <p class="text-gray-400 text-sm">Seu ID será gerado automaticamente</p>
+            <button onclick="createGame()" class="cria-btn w-full group relative bg-transparent border-2 border-green-500 hover:bg-green-500 hover:border-green-400 text-white py-3 px-6 text-center overflow-hidden">
+                <span class="cria-btn-content font-bold">✓ CRIAR SALA</span>
+            </button>
+            <div class="border-t border-gray-600 my-6"></div>
+        </div>
+
+        <div class="space-y-6">
+            <h2 class="text-xl text-white font-bold">Conectar com ID</h2>
+            <input type="text" id="joinId" placeholder="Cole o ID do amigo aqui..." class="input-field w-full" maxlength="8">
+            <button onclick="joinGame()" class="cria-btn w-full group relative bg-transparent border-2 border-cyan-500 hover:bg-cyan-500 hover:border-cyan-400 text-white py-3 px-6 text-center overflow-hidden">
+                <span class="cria-btn-content font-bold">➜ CONECTAR</span>
+            </button>
+        </div>
+
+        <button onclick="backToMode()" class="mt-10 w-full text-gray-400 hover:text-white transition-colors text-sm py-2">← VOLTAR</button>
+    </div>
+
+    <script>
+        function generateId() {
+            return Math.random().toString(36).substr(2, 8).toUpperCase();
+        }
+
+        function createGame() {
+            const gameId = generateId();
+            localStorage.setItem('gameId', gameId);
+            localStorage.setItem('onlineRole', 'host');
+            alert(`ID da Sala: ${gameId}\n\nCompartilhe este código com seu amigo!`);
+            window.api.navigate("character-select.html");
+        }
+
+        function joinGame() {
+            const joinId = document.getElementById('joinId').value.trim();
+            if (!joinId) {
+                alert("Por favor, insira um ID válido!");
+                return;
+            }
+            localStorage.setItem('gameId', joinId);
+            localStorage.setItem('onlineRole', 'client');
+            window.api.navigate("character-select.html");
+        }
+
+        function backToMode() {
+            window.api.navigate("gamemode.html");
+        }
+    </script>
+</body>
+</html>

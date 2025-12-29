@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stick Fighters - Game</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0a0a0f;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f13 100%);
+        }
+
+        .hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        .player-info {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(6, 182, 212, 0.2) 100%);
+            border: 2px solid rgba(139, 92, 246, 0.8);
+            border-radius: 8px;
+            padding: 15px 20px;
+            color: white;
+            min-width: 250px;
+        }
+
+        .health-bar {
+            width: 100%;
+            height: 25px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #06b6d4;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4, #0891b2);
+            transition: width 0.15s ease;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
+        }
+
+        .power-bar {
+            width: 100%;
+            height: 15px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px solid #fbbf24;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .power-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            transition: width 0.1s ease;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.98);
+            border: 4px solid #fbbf24;
+            border-radius: 12px;
+            padding: 50px;
+            text-align: center;
+            z-index: 200;
+            display: none;
+            box-shadow: 0 0 50px rgba(251, 191, 36, 0.8);
+        }
+
+        .game-over h1 {
+            font-size: 64px;
+            color: #fbbf24;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            animation: pulse 0.6s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0); }
+            25% { transform: translate(-5px); }
+            75% { transform: translate(5px); }
+        }
+
+        .game-over p {
+            font-size: 28px;
+            color: #06b6d4;
+            margin-bottom: 40px;
+        }
+
+        .game-over button {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 15px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .game-over button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.8);
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: #06b6d4;
+            font-size: 12px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid rgba(6, 182, 212, 0.5);
+        }
+
+        .controls div {
+            margin-bottom: 5px;
+        }
+
+        .combo-counter {
+            position: absolute;
+            bottom: 140px;
+            left: 20px;
+            color: #ff1744;
+            font-size: 28px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 12px 20px;
+            border-radius: 6px;
+            border: 3px solid #ff1744;
+            display: none;
+            z-index: 100;
+            animation: shake 0.1s;
+            text-shadow: 0 0 10px rgba(255, 23, 68, 0.8);
+        }
+
+        .power-indicator {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            color: #fbbf24;
+            font-size: 14px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #fbbf24;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <div class="player-info">
+            <div class="font-bold text-lg" id="player1Name">Jogador 1</div>
+            <div class="health-bar">
+                <div class="health-fill" id="player1Health" style="width: 100%"></div>
+            </div>
+            <div class="text-sm mt-2" id="player1HP">100/100 HP</div>
+            <div class="power-bar">
+                <div class="power-fill" id="player1Power" style="width: 0%"></div>
+            </div>
+            <div class="text-xs mt-1" id="player1PowerPercent">Poder: 0%</div>
+        </div>
+
+        <div class="text-center text-white" style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 100;">
+            <div class="text-4xl font-bold" id="gameTimer">00:00</div>
+            <div class="text-sm text-gray-400" id="gameMode">Versus 1v1</div>
+        </div>
+
+        <div class="player-info text-right">
+            <div class="font-bold text-lg" id="player2Name">Jogador 2</div>
+            <div class="health-bar">
+                <div class="health-fill" id="player2Health" style="width: 100%"></div>
+            </div>
+            <div class="text-sm mt-2" id="player2HP">100/100 HP</div>
+            <div class="power-bar">
+                <div class="power-fill" id="player2Power" style="width: 0%"></div>
+            </div>
+            <div class="text-xs mt-1" id="player2PowerPercent">Poder: 0%</div>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="combo-counter" id="comboCounter">COMBO x0</div>
+    <div class="power-indicator" id="powerIndicator">PODER PRONTO!</div>
+
+    <div class="game-over" id="gameOverScreen">
+        <h1 id="gameOverTitle">VITÓRIA!</h1>
+        <p id="gameOverMessage">Você venceu!</p>
+        <button onclick="returnToMenu()">MENU</button>
+        <button onclick="playAgain()">REMATCH</button>
+    </div>
+
+    <div class="controls">
+        <div>← → / A D - Mover</div>
+        <div>ESPAÇO - Ataque / SALTO</div>
+        <div>Z - Desvio</div>
+        <div>X - Poder (50%)</div>
+        <div>C - Bloquear</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const characters = {
+            eloy: { color: '#facc15', name: 'Eloy', power: 'Raio ⚡', attack: 16, speed: 8, range: 150 },
+            gabriel: { color: '#a855f7', name: 'Gabriel', power: 'Explosão 💥', attack: 22, speed: 5, range: 200 },
+            xispirito: { color: '#06b6d4', name: 'Xispirito', power: 'Dash 💨', attack: 13, speed: 11, range: 100 },
+            rafinha: { color: '#f3f4f6', name: 'Rafinha', power: 'Veneno ☠', attack: 11, speed: 7, range: 180 },
+            guelo: { color: '#22c55e', name: 'Guelo', power: 'Ervas 🌿', attack: 12, speed: 7, range: 160 },
+            oriel: { color: '#f59e0b', name: 'Oriel', power: 'Mogador 🔮', attack: 19, speed: 6, range: 140 }
+        };
+
+        const gameMode = localStorage.getItem('gameMode') || 'versus';
+        const playerChar = localStorage.getItem('playerCharacter') || 'eloy';
+        
+        let gameState = 'playing';
+        let gameTime = 0;
+        let gameStartTime = Date.now();
+        let comboCounter = 0;
+        let comboTimer = 0;
+        let shakeAmount = 0;
+
+        class Particle {
+            constructor(x, y, vx, vy, color, life, size = null) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.color = color;
+                this.life = life;
+                this.maxLife = life;
+                this.size = size || Math.random() * 8 + 3;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.4;
+                this.life--;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.life / this.maxLife;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        let particles = [];
+
+        function spawnParticles(x, y, color, count = 8, speed = 1) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5);
+                const vel = Math.random() * 5 + 3;
+                const vx = Math.cos(angle) * vel * speed;
+                const vy = Math.sin(angle) * vel * speed - 2;
+                particles.push(new Particle(x, y, vx, vy, color, 40, null));
+            }
+            shakeAmount = 3;
+        }
+
+        class Player {
+            constructor(x, y, charType, isAI = false) {
+                this.x = x;
+                this.y = y;
+                this.charType = charType;
+                this.char = characters[charType];
+                this.maxHealth = 100;
+                this.health = 100;
+                this.width = 50;
+                this.height = 75;
+                this.isAI = isAI;
+                this.velocityX = 0;
+                this.velocityY = 0;
+                this.attacking = false;
+                this.punchExtend = 0;
+                this.attackCooldown = 0;
+                this.power = 0;
+                this.powerMax = 100;
+                this.dodging = false;
+                this.dodgeCooldown = 0;
+                this.blocking = false;
+                this.onGround = false;
+                this.direction = x < canvas.width / 2 ? 1 : -1;
+                this.hitFlash = 0;
+            }
+
+            update() {
+                this.velocityY += 0.55;
+                this.x += this.velocityX;
+                this.y += this.velocityY;
+
+                if (this.y + this.height >= canvas.height - 20) {
+                    this.y = canvas.height - 20 - this.height;
+                    this.velocityY = 0;
+                    this.onGround = true;
+                } else {
+                    this.onGround = false;
+                }
+
+                if (this.x < 5) this.x = 5;
+                if (this.x + this.width > canvas.width - 5) this.x = canvas.width - this.width - 5;
+
+                if (this.power < this.powerMax) {
+                    this.power += 0.8;
+                }
+
+                if (this.attackCooldown > 0) this.attackCooldown--;
+                if (this.dodgeCooldown > 0) this.dodgeCooldown--;
+                if (this.dodging && this.dodgeCooldown <= 0) this.dodging = false;
+                if (this.punchExtend > 0) this.punchExtend -= 3;
+                if (this.hitFlash > 0) this.hitFlash--;
+
+                if (this.isAI) this.updateAI();
+            }
+
+            updateAI() {
+                const distance = this.x - player1.x;
+                const targetDistance = Math.abs(distance);
+
+                if (targetDistance > 220) {
+                    this.velocityX = (distance > 0 ? 1 : -1) * this.char.speed * 0.7;
+                } else if (targetDistance < 70) {
+                    this.velocityX *= 0.7;
+                } else {
+                    this.velocityX *= 0.85;
+                }
+
+                if (Math.random() < 0.02 && targetDistance < this.char.range && this.power >= 50) {
+                    this.useSpecialPower();
+                }
+
+                if (Math.random() < 0.12 && targetDistance < 110 && this.attackCooldown === 0) {
+                    this.attack();
+                }
+
+                if (Math.random() < 0.05 && targetDistance < 130 && !this.blocking) {
+                    this.dodge();
+                }
+            }
+
+            draw() {
+                ctx.save();
+
+                ctx.fillStyle = this.char.color;
+                if (this.hitFlash > 0) {
+                    ctx.globalAlpha = 0.7 + (this.hitFlash / 10) * 0.3;
+                }
+                if (this.dodging) ctx.globalAlpha = 0.6;
+
+                // Corpo
+                ctx.fillRect(this.x + 2, this.y + 18, this.width - 4, 38);
+
+                // Cabeça
+                ctx.beginPath();
+                ctx.arc(this.x + this.width / 2, this.y + 2, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Olhos
+                ctx.fillStyle = this.attacking ? '#ff00ff' : 'black';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width / 2 - 7, this.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x + this.width / 2 + 7, this.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pernas animadas
+                ctx.fillStyle = this.char.color;
+                const legOffset = Math.sin(this.velocityX * 0.1) * 2;
+                ctx.fillRect(this.x + 8, this.y + 54, 10, 21);
+                ctx.fillRect(this.x + this.width - 18, this.y + 54, 10, 21);
+
+                // PUNHOS GRANDES
+                const punchSize = this.attacking ? 12 : 10;
+                const punchDist = this.direction === 1 ? this.x - 20 - this.punchExtend : this.x + this.width + 20 + this.punchExtend;
+                const punchY = this.y + 25;
+
+                ctx.fillStyle = this.char.color;
+                // Braço
+                ctx.fillRect(
+                    this.direction === 1 ? punchDist + punchSize : punchDist - punchSize,
+                    punchY - 3,
+                    Math.abs(this.x + this.width / 2 - (this.direction === 1 ? punchDist : punchDist)),
+                    6
+                );
+                // Punho
+                ctx.beginPath();
+                ctx.arc(punchDist, punchY, punchSize, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bloqueio
+                if (this.blocking) {
+                    ctx.strokeStyle = '#06b6d4';
+                    ctx.lineWidth = 4;
+                    ctx.globalAlpha = 0.8;
+                    ctx.strokeRect(this.x - 8, this.y - 8, this.width + 16, this.height + 16);
+                }
+
+                ctx.restore();
+            }
+
+            attack() {
+                if (this.attackCooldown > 0 || this.dodging) return;
+
+                this.attacking = true;
+                this.punchExtend = 35;
+                this.attackCooldown = 20;
+                const damage = this.char.attack + (Math.random() - 0.5) * 5;
+                const otherPlayer = this === player1 ? player2 : player1;
+
+                if (this.isNextTo(otherPlayer) && !otherPlayer.blocking) {
+                    otherPlayer.takeDamage(damage);
+                    otherPlayer.hitFlash = 8;
+                    spawnParticles(otherPlayer.x + this.width / 2, otherPlayer.y + 30, '#ff3333', 15, 1.2);
+                    
+                    if (this === player1) {
+                        comboCounter++;
+                        comboTimer = 70;
+                    }
+                } else if (otherPlayer.blocking) {
+                    spawnParticles(otherPlayer.x + this.width / 2, otherPlayer.y + 30, '#1e90ff', 8);
+                }
+
+                setTimeout(() => this.attacking = false, 120);
+            }
+
+            dodge() {
+                if (this.dodgeCooldown > 0 || !this.onGround) return;
+
+                this.dodging = true;
+                this.dodgeCooldown = 50;
+                const otherPlayer = this === player1 ? player2 : player1;
+                const direction = otherPlayer.x > this.x ? -1 : 1;
+                this.velocityX = direction * 18;
+                this.velocityY = -10;
+
+                spawnParticles(this.x + this.width / 2, this.y + this.height / 2, this.char.color, 12, 1.5);
+            }
+
+            useSpecialPower() {
+                if (this.power < 50) return;
+
+                this.power -= 50;
+                const otherPlayer = this === player1 ? player2 : player1;
+
+                switch (this.charType) {
+                    case 'eloy':
+                        if (this.isInRange(otherPlayer, 150)) {
+                            otherPlayer.takeDamage(32);
+                            spawnParticles(otherPlayer.x, otherPlayer.y, '#facc15', 25, 1.8);
+                        }
+                        break;
+                    case 'gabriel':
+                        otherPlayer.takeDamage(40);
+                        spawnParticles(otherPlayer.x, otherPlayer.y, '#a855f7', 35, 2);
+                        break;
+                    case 'xispirito':
+                        this.velocityX = (otherPlayer.x > this.x ? 1 : -1) * 22;
+                        if (this.isInRange(otherPlayer, 60)) {
+                            otherPlayer.takeDamage(26);
+                        }
+                        spawnParticles(this.x, this.y, '#06b6d4', 18, 1.6);
+                        break;
+                    case 'rafinha':
+                        if (this.isInRange(otherPlayer, 180)) {
+                            otherPlayer.takeDamage(22);
+                            spawnParticles(otherPlayer.x, otherPlayer.y, '#90EE90', 20, 1.4);
+                        }
+                        break;
+                    case 'guelo':
+                        if (this.isInRange(otherPlayer, 160)) {
+                            otherPlayer.takeDamage(24);
+                            spawnParticles(otherPlayer.x, otherPlayer.y, '#22c55e', 22, 1.5);
+                        }
+                        break;
+                    case 'oriel':
+                        otherPlayer.takeDamage(30);
+                        spawnParticles(otherPlayer.x, otherPlayer.y, '#f59e0b', 28, 1.7);
+                        break;
+                }
+
+                if (this === player1) {
+                    comboCounter += 2;
+                    comboTimer = 100;
+                }
+            }
+
+            isNextTo(other) {
+                return Math.abs(this.x - other.x) < 120 && Math.abs(this.y - other.y) < 110;
+            }
+
+            isInRange(other, range) {
+                const dx = this.x - other.x;
+                const dy = this.y - other.y;
+                return Math.sqrt(dx * dx + dy * dy) < range;
+            }
+
+            takeDamage(damage) {
+                if (this.blocking) damage *= 0.35;
+                this.health = Math.max(0, this.health - damage);
+                if (this.health === 0) {
+                    endGame(this === player1 ? 'player2' : 'player1');
+                }
+            }
+        }
+
+        let player1 = new Player(80, canvas.height - 100, playerChar);
+        let player2 = new Player(canvas.width - 130, canvas.height - 100, getOpponentCharacter(), true);
+
+        function getOpponentCharacter() {
+            const chars = Object.keys(characters).filter(c => c !== playerChar);
+            return chars[Math.floor(Math.random() * chars.length)];
+        }
+
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toUpperCase()] = true;
+
+            if (e.key === ' ') {
+                e.preventDefault();
+                if (player1.onGround && player1.attackCooldown === 0) {
+                    player1.attack();
+                } else if (player1.onGround) {
+                    player1.velocityY = -17;
+                }
+            }
+            if (e.key === 'z' || e.key === 'Z') {
+                player1.dodge();
+            }
+            if (e.key === 'x' || e.key === 'X') {
+                player1.useSpecialPower();
+            }
+            if (e.key === 'c' || e.key === 'C') {
+                player1.blocking = true;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toUpperCase()] = false;
+            if (e.key === 'c' || e.key === 'C') {
+                player1.blocking = false;
+            }
+        });
+
+        function update() {
+            player1.velocityX = 0;
+            if (keys['ARROWLEFT'] || keys['A']) player1.velocityX = -player1.char.speed;
+            if (keys['ARROWRIGHT'] || keys['D']) player1.velocityX = player1.char.speed;
+
+            player1.update();
+            player2.update();
+
+            particles = particles.filter(p => p.life > 0);
+            particles.forEach(p => p.update());
+
+            gameTime = Math.floor((Date.now() - gameStartTime) / 1000);
+
+            if (comboTimer > 0) {
+                comboTimer--;
+            } else {
+                comboCounter = 0;
+            }
+        }
+
+        function draw() {
+            // Shake effect
+            if (shakeAmount > 0) {
+                ctx.save();
+                ctx.translate((Math.random() - 0.5) * shakeAmount, (Math.random() - 0.5) * shakeAmount);
+                shakeAmount *= 0.9;
+            }
+
+            ctx.fillStyle = 'rgba(10, 10, 15, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#2d3d5c';
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+
+            particles.forEach(p => p.draw());
+            player1.draw();
+            player2.draw();
+
+            if (shakeAmount > 0) ctx.restore();
+
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('player1Name').textContent = characters[player1.charType].name;
+            document.getElementById('player1HP').textContent = `${Math.floor(player1.health)}/100 HP`;
+            document.getElementById('player1Health').style.width = (player1.health / 100) * 100 + '%';
+            document.getElementById('player1Power').style.width = (player1.power / 100) * 100 + '%';
+            document.getElementById('player1PowerPercent').textContent = `Poder: ${Math.floor(player1.power)}%`;
+
+            document.getElementById('player2Name').textContent = characters[player2.charType].name;
+            document.getElementById('player2HP').textContent = `${Math.floor(player2.health)}/100 HP`;
+            document.getElementById('player2Health').style.width = (player2.health / 100) * 100 + '%';
+            document.getElementById('player2Power').style.width = (player2.power / 100) * 100 + '%';
+            document.getElementById('player2PowerPercent').textContent = `Poder: ${Math.floor(player2.power)}%`;
+
+            const mins = Math.floor(gameTime / 60);
+            const secs = gameTime % 60;
+            document.getElementById('gameTimer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+            if (comboCounter > 0) {
+                document.getElementById('comboCounter').style.display = 'block';
+                document.getElementById('comboCounter').textContent = `COMBO x${comboCounter}`;
+            } else {
+                document.getElementById('comboCounter').style.display = 'none';
+            }
+
+            if (player1.power >= 100) {
+                document.getElementById('powerIndicator').style.display = 'block';
+            } else {
+                document.getElementById('powerIndicator').style.display = 'none';
+            }
+        }
+
+        function endGame(winner) {
+            gameState = 'over';
+            const gameOverScreen = document.getElementById('gameOverScreen');
+            const title = document.getElementById('gameOverTitle');
+            const message = document.getElementById('gameOverMessage');
+
+            if (winner === 'player1') {
+                title.textContent = '🏆 VITÓRIA! 🏆';
+                title.style.color = '#22c55e';
+                message.textContent = `${characters[player1.charType].name} VENCEU!`;
+            } else {
+                title.textContent = '💔 DERROTA! 💔';
+                title.style.color = '#ef4444';
+                message.textContent = `${characters[player2.charType].name} VENCEU!`;
+            }
+
+            gameOverScreen.style.display = 'block';
+        }
+
+        function returnToMenu() {
+            window.api.navigate("index.html");
+        }
+
+        function playAgain() {
+            window.api.navigate("character-select.html");
+        }
+
+        function gameLoop() {
+            if (gameState === 'playing') {
+                update();
+            }
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>

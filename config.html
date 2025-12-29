@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - Stick Fighters</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Russo+One&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0f0f13;
+            overflow: hidden;
+        }
+
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(40px) translateZ(-200px); }
+        }
+
+        .cria-btn {
+            transform: skew(-20deg);
+            transition: all 0.3s ease;
+        }
+        
+        .cria-btn-content {
+            transform: skew(20deg); 
+            display: inline-block;
+        }
+
+        .cria-btn:hover {
+            transform: skew(-20deg) translateX(20px) scale(1.05);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #8b5cf6, #06b6d4);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #06b6d4;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+        }
+
+        .config-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center relative">
+
+    <div class="absolute inset-0 w-full h-full bg-grid z-0 opacity-40 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-0 pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-2xl mx-auto px-10 h-screen overflow-y-auto py-10">
+        
+        <div class="mb-8">
+            <h1 class="text-5xl text-white uppercase font-black tracking-tighter mb-2">⚙ CONFIGURAÇÕES</h1>
+            <div class="h-1 w-32 bg-purple-600"></div>
+        </div>
+
+        <div class="config-card">
+            <h2 class="text-cyan-400 text-xl font-bold mb-4">🔊 VOLUME</h2>
+            <input type="range" min="0" max="100" value="100" class="slider" id="volumeSlider" onchange="updateVolume(this.value)">
+            <p class="text-gray-400 text-sm mt-2">Volume: <span id="volumeValue">100</span>%</p>
+        </div>
+
+        <div class="config-card">
+            <h2 class="text-purple-400 text-xl font-bold mb-4">🎨 GRÁFICOS</h2>
+            <div class="space-y-3">
+                <label class="flex items-center text-white cursor-pointer">
+                    <input type="radio" name="graphics" value="ultra" checked class="mr-3 w-4 h-4" onchange="updateGraphics('ultra')">
+                    <span>Ultra (Melhor Qualidade)</span>
+                </label>
+                <label class="flex items-center text-white cursor-pointer">
+                    <input type="radio" name="graphics" value="high" class="mr-3 w-4 h-4" onchange="updateGraphics('high')">
+                    <span>High (Balanceado)</span>
+                </label>
+                <label class="flex items-center text-white cursor-pointer">
+                    <input type="radio" name="graphics" value="low" class="mr-3 w-4 h-4" onchange="updateGraphics('low')">
+                    <span>Low (Melhor Desempenho)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="config-card">
+            <h2 class="text-red-400 text-xl font-bold mb-4">⚡ DIFICULDADE</h2>
+            <div class="space-y-3">
+                <label class="flex items-center text-white cursor-pointer">
+                    <input type="radio" name="difficulty" value="easy" class="mr-3 w-4 h-4" onchange="updateDifficulty('easy')">
+                    <span>Fácil</span>
+                </label>
+                <label class="flex items-center text-white cursor-pointer">
+                    <input type="radio" name="difficulty" value="normal" checked class="mr-3 w-4 h-4" onchange="updateDifficulty('normal')">
+                    <span>Normal</span>
+                </label>
+                <label class="flex items-center text-white cursor-pointer">
+                    <input type="radio" name="difficulty" value="hardcore" class="mr-3 w-4 h-4" onchange="updateDifficulty('hardcore')">
+                    <span>Hardcore</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="config-card">
+            <h2 class="text-green-400 text-xl font-bold mb-4">✨ EFEITOS VISUAIS</h2>
+            <label class="flex items-center text-white cursor-pointer mb-3">
+                <input type="checkbox" checked class="mr-3 w-4 h-4" onchange="updateEffects()">
+                <span>Partículas Ativadas</span>
+            </label>
+            <label class="flex items-center text-white cursor-pointer">
+                <input type="checkbox" checked class="mr-3 w-4 h-4" onchange="updateEffects()">
+                <span>Glitch Effects Ativados</span>
+            </label>
+        </div>
+
+        <div class="flex gap-4 mt-12">
+            <button onclick="saveAndReturn()" class="cria-btn flex-1 group relative bg-transparent border-2 border-cyan-500 hover:bg-cyan-500 hover:border-cyan-400 text-white py-3 px-6 text-center overflow-hidden">
+                <span class="cria-btn-content font-bold">✓ SALVAR</span>
+            </button>
+            <button onclick="returnToMenu()" class="cria-btn flex-1 group relative bg-transparent border-2 border-red-600 hover:bg-red-600 hover:border-red-500 text-white py-3 px-6 text-center overflow-hidden">
+                <span class="cria-btn-content font-bold">✕ VOLTAR</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function updateVolume(value) {
+            document.getElementById('volumeValue').textContent = value;
+            localStorage.setItem('volume', value);
+        }
+
+        function updateGraphics(value) {
+            localStorage.setItem('graphics', value);
+        }
+
+        function updateDifficulty(value) {
+            localStorage.setItem('difficulty', value);
+        }
+
+        function updateEffects() {
+            console.log("Efeitos visuais atualizados");
+        }
+
+        function saveAndReturn() {
+            returnToMenu();
+        }
+
+        function returnToMenu() {
+            window.api.navigate("index.html");
+        }
+
+        window.onload = function() {
+            const volume = localStorage.getItem('volume') || '100';
+            document.getElementById('volumeSlider').value = volume;
+            document.getElementById('volumeValue').textContent = volume;
+        };
+    </script>
+</body>
+</html>

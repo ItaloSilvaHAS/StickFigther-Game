@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleção de Personagem - Stick Fighters</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0f0f13;
+            overflow: hidden;
+        }
+
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(40px) translateZ(-200px); }
+        }
+
+        .character-card {
+            transform: skew(-5deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(6, 182, 212, 0.05) 100%);
+        }
+
+        .character-card:hover {
+            transform: skew(-5deg) scale(1.05) translateY(-10px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .character-card.selected {
+            transform: skew(-5deg) scale(1.1) translateY(-15px);
+            box-shadow: 0 15px 40px rgba(139, 92, 246, 0.8);
+        }
+
+        .char-eloy {
+            border-color: #facc15;
+        }
+
+        .char-eloy:hover, .char-eloy.selected {
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.2) 0%, rgba(250, 204, 21, 0.05) 100%);
+        }
+
+        .char-gabriel {
+            border-color: #a855f7;
+        }
+
+        .char-gabriel:hover, .char-gabriel.selected {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(168, 85, 247, 0.05) 100%);
+        }
+
+        .char-xispirito {
+            border-color: #1f2937;
+        }
+
+        .char-xispirito:hover, .char-xispirito.selected {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.3) 0%, rgba(31, 41, 55, 0.1) 100%);
+            border-color: #06b6d4;
+        }
+
+        .char-rafinha {
+            border-color: #f3f4f6;
+        }
+
+        .char-rafinha:hover, .char-rafinha.selected {
+            background: linear-gradient(135deg, rgba(243, 244, 246, 0.2) 0%, rgba(243, 244, 246, 0.05) 100%);
+        }
+
+        .character-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .cria-btn {
+            transform: skew(-20deg);
+            transition: all 0.3s ease;
+        }
+        
+        .cria-btn-content {
+            transform: skew(20deg); 
+            display: inline-block;
+        }
+
+        .cria-btn:hover {
+            transform: skew(-20deg) translateX(20px) scale(1.05);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center relative">
+
+    <div class="absolute inset-0 w-full h-full bg-grid z-0 opacity-40 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-0 pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-5xl mx-auto px-10">
+        
+        <div class="mb-8 text-center">
+            <h1 class="text-4xl text-white uppercase font-black mb-2">ESCOLHA SEU LUTADOR</h1>
+            <div class="h-1 w-40 bg-cyan-500 mx-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+            
+            <div onclick="selectCharacter('eloy')" class="character-card char-eloy" id="char-eloy">
+                <div class="character-icon bg-yellow-500 bg-opacity-20">⚡</div>
+                <h2 class="text-yellow-400 text-xl font-bold mb-2">ELOY</h2>
+                <p class="text-gray-300 text-sm mb-3">Poder: Raio</p>
+                <div class="text-gray-400 text-xs">Rápido e Poderoso</div>
+            </div>
+
+            <div onclick="selectCharacter('gabriel')" class="character-card char-gabriel" id="char-gabriel">
+                <div class="character-icon bg-purple-500 bg-opacity-20">💥</div>
+                <h2 class="text-purple-400 text-xl font-bold mb-2">GABRIEL</h2>
+                <p class="text-gray-300 text-sm mb-3">Poder: Explosão</p>
+                <div class="text-gray-400 text-xs">Dano em Área</div>
+            </div>
+
+            <div onclick="selectCharacter('xispirito')" class="character-card char-xispirito" id="char-xispirito">
+                <div class="character-icon bg-gray-800">💨</div>
+                <h2 class="text-gray-300 text-xl font-bold mb-2">XISPIRITO</h2>
+                <p class="text-gray-300 text-sm mb-3">Poder: Dash</p>
+                <div class="text-gray-400 text-xs">Ágil e Rápido</div>
+            </div>
+
+            <div onclick="selectCharacter('rafinha')" class="character-card char-rafinha" id="char-rafinha">
+                <div class="character-icon bg-gray-200 bg-opacity-20">☠</div>
+                <h2 class="text-gray-100 text-xl font-bold mb-2">RAFINHA</h2>
+                <p class="text-gray-300 text-sm mb-3">Poder: Veneno</p>
+                <div class="text-gray-400 text-xs">Dano Contínuo</div>
+            </div>
+        </div>
+
+        <div class="text-center mb-8">
+            <p class="text-gray-400 text-sm">Selecionado: <span id="selectedChar" class="text-cyan-400 font-bold">Nenhum</span></p>
+        </div>
+
+        <div class="flex gap-4">
+            <button onclick="startGame()" class="cria-btn flex-1 group relative bg-transparent border-2 border-cyan-500 hover:bg-cyan-500 hover:border-cyan-400 text-white py-3 px-6 text-center overflow-hidden">
+                <span class="cria-btn-content font-bold">▶ COMEÇAR</span>
+            </button>
+            <button onclick="backToMode()" class="cria-btn flex-1 group relative bg-transparent border-2 border-red-600 hover:bg-red-600 hover:border-red-500 text-white py-3 px-6 text-center overflow-hidden">
+                <span class="cria-btn-content font-bold">✕ VOLTAR</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let selectedCharacter = null;
+
+        function selectCharacter(char) {
+            const chars = ['eloy', 'gabriel', 'xispirito', 'rafinha'];
+            chars.forEach(c => {
+                document.getElementById(`char-${c}`).classList.remove('selected');
+            });
+            
+            document.getElementById(`char-${char}`).classList.add('selected');
+            selectedCharacter = char;
+            document.getElementById('selectedChar').textContent = char.toUpperCase();
+        }
+
+        function startGame() {
+            if (!selectedCharacter) {
+                alert("Por favor, selecione um lutador!");
+                return;
+            }
+            localStorage.setItem('playerCharacter', selectedCharacter);
+            window.api.navigate("game.html");
+        }
+
+        function backToMode() {
+            window.api.navigate("gamemode.html");
+        }
+    </script>
+</body>
+</html>
